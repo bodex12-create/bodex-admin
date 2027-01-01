@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BODEX STORES — Platform Admin v16 Pricing</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23006b3f'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='%23fcd116' font-family='Arial' font-weight='bold'>B</text></svg>">
+<style>
+  :root { --red:#ce1126; --gold:#fcd116; --green:#006b3f; --ink:#1a1a1a; --muted:#6b6b6b; --bg:#f6f7f9; --card:#fff; --border:#e2e6ea; --whatsapp:#25d366; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  #loginScreen { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .login-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:28px; width:100%; max-width:380px; box-shadow:0 4px 18px rgba(0,0,0,.06); text-align:center; }
+  .login-card h1 { margin:0 0 4px; font-size:1.3rem; }
+  .login-card p { color:var(--muted); font-size:.85rem; margin:0 0 18px; }
+  .login-card input { width:100%; padding:11px 12px; border:1px solid var(--border); border-radius:8px; font-size:.95rem; margin-bottom:12px; }
+  .btn { border:none; border-radius:8px; padding:9px 14px; font-size:.88rem; font-weight:600; cursor:pointer; transition:opacity .15s; }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .btn-red { background:var(--red); color:#fff; }
+  .btn-green { background:var(--green); color:#fff; }
+  .btn-gold { background:var(--gold); color:#1a1a1a; }
+  .btn-ghost { background:transparent; border:1px solid var(--border); color:var(--ink); }
+  .btn-whatsapp { background:var(--whatsapp); color:#fff; }
+  .btn-full { width:100%; padding:12px; }
+  #adminApp { display:none; }
+  header { background:linear-gradient(90deg, var(--green), var(--gold), var(--red)); color:#fff; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; position:relative; }
+  header h1 { margin:0; font-size:1.1rem; text-shadow:0 1px 2px rgba(0,0,0,.35), 0 0 6px rgba(0,0,0,.18); position:relative; z-index:1; }
+  .logout { background:rgba(0,0,0,.25); color:#fff; border:none; padding:6px 12px; border-radius:999px; cursor:pointer; font-size:.82rem; position:relative; z-index:1; }
+  header.needs-scrim::before {
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(90deg, rgba(0,0,0,.30), rgba(0,0,0,.22), rgba(0,0,0,.30));
+    pointer-events:none;
+    z-index:0;
+    border-radius:0;
+  }
+  main { max-width:1250px; margin:0 auto; padding:18px; }
+  .summary { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; margin-bottom:20px; }
+  .summary-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; text-align:center; }
+  .summary-card .num { font-size:1.5rem; font-weight:800; color:var(--green); }
+  .summary-card .lbl { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-top:4px; }
+  .summary-card.warn .num { color:var(--red); }
+  .toolbar { display:flex; gap:8px; align-items:center; margin-bottom:14px; flex-wrap:wrap; }
+  .toolbar input { flex:1; min-width:180px; padding:8px 12px; border:1px solid var(--border); border-radius:8px; font-size:.88rem; font-family:inherit; }
+  .toolbar select { padding:8px 12px; border:1px solid var(--border); border-radius:8px; font-size:.88rem; font-family:inherit; background:#fff; cursor:pointer; }
+  .table-wrap { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; }
+  th, td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { background:#f8f9fb; font-size:.72rem; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); }
+  tr:last-child td { border-bottom:none; }
+  .empty { padding:30px; text-align:center; color:var(--muted); }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.68rem; font-weight:700; text-transform:uppercase; }
+  .badge-active { background:#e3f6e9; color:var(--green); }
+  .badge-warning { background:#fff4e5; color:#b26a00; }
+  .badge-inactive { background:#ffe9ec; color:var(--red); }
+  .actions { display:flex; gap:4px; flex-wrap:wrap; }
+  .btn-sm { padding:5px 9px; font-size:.74rem; }
+  .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#1a1a1a; color:#fff; padding:10px 16px; border-radius:999px; font-size:.85rem; z-index:100; opacity:0; transition:opacity .2s; }
+  .toast.show { opacity:1; }
+  .error-box { background:#fff0f0; border:1px solid #f2b8b8; color:#a00; padding:10px 12px; border-radius:8px; margin-bottom:12px; font-size:.85rem; }
+  .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:200; }
+  .modal-backdrop.open { display:flex; }
+  .modal { background:#fff; border-radius:14px; max-width:520px; width:100%; max-height:92vh; overflow-y:auto; padding:20px; position:relative; }
+  .modal h3 { margin:0 0 12px; }
+  .modal .close { position:absolute; top:10px; right:12px; background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--muted); }
+  .field { display:flex; flex-direction:column; gap:4px; margin-bottom:10px; }
+  .field label { font-size:.78rem; color:var(--muted); }
+  .field input, .field select, .field textarea { padding:9px 10px; border:1px solid var(--border); border-radius:8px; font-size:.9rem; font-family:inherit; }
+  @media (max-width: 600px) { th, td { padding:8px; font-size:.78rem; } }
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-card">
+    <h1>🛠️ BODEX STORES Admin</h1>
+    <p>Platform owner access only</p>
+    <input type="password" id="loginPass" placeholder="Master password" autocomplete="off">
+    <button class="btn btn-green btn-full" id="loginBtn">Login</button>
+    <div id="loginError" style="color:var(--red); font-size:.82rem; margin-top:10px;"></div>
+  </div>
+</div>
+
+<div id="adminApp">
+  <header id="platformHeader">
+    <h1>🛠️ BODEX STORES — Platform Admin v16 Pricing</h1>
+    <button class="logout" onclick="logout()">Logout</button>
+  </header>
+  <main>
+    <div id="errorBox"></div>
+
+    <div class="summary">
+      <div class="summary-card"><div class="num" id="statClients">–</div><div class="lbl">Clients</div></div>
+      <div class="summary-card"><div class="num" id="statActive">–</div><div class="lbl">Active</div></div>
+      <div class="summary-card warn"><div class="num" id="statOverdue">–</div><div class="lbl">Overdue</div></div>
+      <div class="summary-card"><div class="num" id="statMRR">–</div><div class="lbl">MRR (GH₵)</div></div>
+      <div class="summary-card"><div class="num" id="statARR">–</div><div class="lbl">ARR (GH₵)</div></div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="Search client name, phone, ID…" oninput="renderClients()">
+      <select id="statusFilter" onchange="renderClients()">
+        <option value="all">All clients</option>
+        <option value="active">Active</option>
+        <option value="trial">Free trial</option>
+        <option value="trial_expired">Trial expired</option>
+        <option value="warning">Due soon</option>
+        <option value="overdue">Overdue</option>
+        <option value="inactive">Inactive</option>
+      </select>
+      <button class="btn btn-green" onclick="openAddClientModal()">＋ Add Client</button>
+      <button class="btn btn-gold" onclick="loadAll()">🔄 Refresh</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Store</th>
+            <th>Billing Model / Paid Features</th>
+            <th>Fee</th>
+            <th>Next Due</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="clientsTable"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PLATFORM_API = 'https://script.google.com/macros/s/AKfycbyOGzqF-rcB2LX3sPAjsCbCcFXt1KdvcxnX_7IRaS4xh5KItMnZ36opT41R268b3PDE/exec';
+let platformSessionToken = sessionStorage.getItem('bodex_platform_session') || '';
+
+let clientsCache = [];
+let paymentsCache = [];
+const PLAN_PRICES = { Starter:39, Business:69, Premium:99 };
+const PLAN_FEATURES = {
+  Starter:['ratings','discounts','likes'],
+  Business:['ratings','discounts','likes','customers','bulk_import','photo_upload','brand_colors'],
+  Premium:['ratings','discounts','likes','customers','bulk_import','photo_upload','brand_colors','multi_image','brand_logo','email_notifications','backups']
+};
+function planFeatureDefaults(plan) { const enabled = PLAN_FEATURES[plan] || []; const out = {}; FEATURE_CATALOG.forEach(([key]) => out[key] = enabled.includes(key)); return out; }
+const FEATURE_CATALOG = [
+  ['ratings','Ratings & Reviews'],['discounts','Discount Codes'],['customers','Customer Database + WhatsApp'],
+  ['bulk_import','Bulk CSV Import'],['photo_upload','Photo Upload'],['multi_image','Multi-Image Gallery'],
+  ['brand_colors','Store Color Customization'],['brand_logo','Store Logo'],['email_notifications','Email Notifications'],
+  ['backups','Automatic Backups'],['likes','Product Likes'],['remove_credit','Remove Footer Credit']
+];
+function featureAccessFromForm(prefix) { const out = {}; FEATURE_CATALOG.forEach(([key]) => { const el = document.getElementById(prefix + '_' + key); out[key] = !!(el && el.checked); }); return out; }
+function featureAccessControls(prefix, selected) { selected = selected || {}; return `<div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;"><b style="font-size:.9rem;">Paid feature access</b><p style="font-size:.75rem;color:var(--muted);margin:4px 0 10px;">BODEX bills individual features, not fixed Starter or Premium bundles. Enable only the features covered by the client's payment.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;">${FEATURE_CATALOG.map(([key,label]) => `<label style="display:flex;gap:8px;align-items:center;font-size:.82rem;"><input type="checkbox" id="${prefix}_${key}" ${selected[key] ? 'checked' : ''}> ${label}</label>`).join('')}</div></div>`; }
+
+const $ = (s) => document.querySelector(s);
+const toastEl = $('#toast');
+function showToast(m) { toastEl.textContent = m; toastEl.classList.add('show'); setTimeout(() => toastEl.classList.remove('show'), 1800); }
+function showError(m) { $('#errorBox').innerHTML = '<div class="error-box">' + escapeHtml(m) + '</div>'; setTimeout(() => { $('#errorBox').innerHTML = ''; }, 6000); }
+function escapeHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function fmtDateOnly(iso) { try { return new Date(iso).toLocaleDateString(); } catch { return iso; } }
+function toIntlGhana(localPhone) { const d = String(localPhone || '').replace(/\D/g, ''); if (d.length === 10 && d.startsWith('0')) return '233' + d.slice(1); return d; }
+
+function guardHeaderContrast() {
+  const header = document.getElementById('platformHeader');
+  if (!header) return;
+  const cs = getComputedStyle(document.documentElement);
+  const stops = ['--green','--gold','--red'].map(v => cs.getPropertyValue(v).trim()).filter(Boolean);
+  if (!stops.length) return;
+  function lum(hex) {
+    const h = String(hex).replace('#','');
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return 0;
+    const rgb = [0,2,4].map(i => parseInt(h.substr(i,2),16)/255)
+      .map(v => v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4));
+    return 0.2126*rgb[0] + 0.7152*rgb[1] + 0.0722*rgb[2];
+  }
+  const tooLight = stops.some(hex => lum(hex) > 0.5);
+  header.classList.toggle('needs-scrim', tooLight);
+}
+
+async function apiGet(action, params = {}) {
+  const res = await fetch(PLATFORM_API, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({ action, session:platformSessionToken, ...params }) });
+  const json = await res.json();
+  if (!json.success) throw new Error(json.error || 'Request failed');
+  return json.data;
+}
+async function apiPost(action, body = {}) {
+  const res = await fetch(PLATFORM_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, session: platformSessionToken, ...body })
+  });
+  const json = await res.json();
+  if (!json.success) throw new Error(json.error || 'Request failed');
+  return json.data;
+}
+
+$('#loginBtn').addEventListener('click', tryLogin);
+$('#loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
+async function tryLogin() {
+  const password = $('#loginPass').value;
+  if (!password) { $('#loginError').textContent = 'Enter password'; return; }
+  $('#loginBtn').disabled = true; $('#loginBtn').textContent = 'Logging in…';
+  try {
+    const response = await fetch(PLATFORM_API, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ action:'login', password }) });
+    const json = await response.json();
+    if (!json.success) throw new Error(json.error || 'Login failed');
+    platformSessionToken = json.data.token;
+    sessionStorage.setItem('bodex_platform_session', platformSessionToken);
+    $('#loginError').textContent = ''; showAdmin();
+  } catch (err) { $('#loginError').textContent = err.message || 'Login failed.'; }
+  finally { $('#loginBtn').disabled = false; $('#loginBtn').textContent = 'Login'; $('#loginPass').value = ''; }
+}
+async function logout() {
+  const oldToken = platformSessionToken;
+  sessionStorage.removeItem('bodex_platform_session'); platformSessionToken = '';
+  try { await fetch(PLATFORM_API, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ action:'logout', session:oldToken }) }); } catch (e) {}
+  location.reload();
+}
+function showAdmin() {
+  $('#loginScreen').style.display = 'none';
+  $('#adminApp').style.display = 'block';
+  guardHeaderContrast();
+  loadAll();
+}
+if (platformSessionToken) showAdmin();
+
+async function loadAll() {
+  try {
+    const data = await apiGet('listClients');
+    clientsCache = data.clients || [];
+    paymentsCache = data.payments || [];
+    renderSummary();
+    renderClients();
+  } catch (err) { showError('Load failed: ' + err.message); }
+}
+
+function renderSummary() {
+  const total = clientsCache.length;
+  const active = clientsCache.filter(c => ['active','trial','warning'].includes(c.status)).length;
+  const overdue = clientsCache.filter(c => c.status === 'overdue').length;
+  const mrr = clientsCache.reduce((s, c) => s + (Number(c.monthly_fee) || 0), 0);
+  $('#statClients').textContent = total;
+  $('#statActive').textContent = active;
+  $('#statOverdue').textContent = overdue;
+  $('#statMRR').textContent = mrr.toLocaleString();
+  $('#statARR').textContent = (mrr * 12).toLocaleString();
+}
+
+function renderClients() {
+  const q = ($('#searchInput').value || '').toLowerCase().trim();
+  const filter = $('#statusFilter').value;
+  let visible = clientsCache.filter(c => {
+    if (filter !== 'all' && c.status !== filter) return false;
+    if (q && !(String(c.store_name).toLowerCase().includes(q) ||
+               String(c.client_id).toLowerCase().includes(q) ||
+               String(c.phone).toLowerCase().includes(q))) return false;
+    return true;
+  });
+  const tbody = $('#clientsTable');
+  if (!visible.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">No clients found.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = visible.map(c => {
+    const statusBadge = c.status === 'trial' ? '<span class="badge badge-warning">14-day trial</span>'
+      : c.status === 'trial_expired' ? '<span class="badge badge-inactive">Trial expired</span>'
+      : c.status === 'active' ? '<span class="badge badge-active">Active</span>'
+      : c.status === 'overdue' ? '<span class="badge badge-inactive">Overdue</span>'
+      : c.status === 'warning' ? '<span class="badge badge-warning">Due soon</span>'
+      : '<span class="badge badge-inactive">Inactive</span>';
+    return `<tr>
+      <td><b>${escapeHtml(c.store_name)}</b><br><span style="font-size:.72rem;color:var(--muted);">${escapeHtml(c.client_id)}</span><br><span style="font-size:.72rem;color:var(--muted);">${escapeHtml(c.phone || '')}</span></td>
+      <td><a href="${escapeHtml(c.store_url)}" target="_blank" style="color:var(--green);text-decoration:none;">Open store ↗</a></td>
+      <td><b>${escapeHtml(c.plan || 'Starter')}</b><br><span style="font-size:.72rem;color:var(--muted);">${(c.enabled_features || []).length} features active</span></td>
+      <td>GH₵ ${Number(c.monthly_fee || 0).toFixed(2)}</td>
+      <td>${c.next_due_date ? fmtDateOnly(c.next_due_date) + (c.days_until_due != null ? '<br><span style="font-size:.72rem;color:' + (c.days_until_due < 0 ? 'var(--red)' : 'var(--muted)') + ';">' + (c.days_until_due >= 0 ? 'in ' + c.days_until_due + ' days' : Math.abs(c.days_until_due) + ' days overdue') + '</span>' : '') : '—'}</td>
+      <td>${statusBadge}</td>
+      <td>
+        <div class="actions">
+          <button class="btn btn-gold btn-sm" onclick="openEditClientModal('${escapeHtml(c.client_id)}')">✏️ Edit</button>
+          <button class="btn btn-green btn-sm" onclick="openMarkPaidModal('${escapeHtml(c.client_id)}')">💵 Mark Paid</button>
+          ${c.status !== 'inactive' ? `<button class="btn btn-red btn-sm" onclick="toggleClientStatus('${escapeHtml(c.client_id)}', 'inactive')">🔒 Deactivate</button>` : `<button class="btn btn-green btn-sm" onclick="toggleClientStatus('${escapeHtml(c.client_id)}', 'active')">✅ Activate</button>`}
+          <a href="https://wa.me/${toIntlGhana(c.phone || '')}?text=${encodeURIComponent('Hi ' + c.store_name + ', this is BODEX STORES. Your subscription is due on ' + fmtDateOnly(c.next_due_date) + '. Please arrange payment to keep your store running.')}" target="_blank" rel="noopener"><button class="btn btn-whatsapp btn-sm">💬 Remind</button></a>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function openAddClientModal() {
+  const today = new Date().toISOString().slice(0, 10);
+  const due = new Date(); due.setDate(due.getDate() + 14);
+  const dueDate = due.toISOString().slice(0, 10);
+  $('#modalContent').innerHTML = `
+    <button class="close" onclick="closeModal()" aria-label="Close">✕</button>
+    <h3>＋ Add New Client</h3>
+    <form id="addClientForm" onsubmit="submitAddClient(event)">
+      <div class="field"><label for="newStoreName">Store name *</label><input id="newStoreName" required maxlength="120" placeholder="e.g. BODEX STORE"></div>
+      <div class="field"><label for="newPhone">Phone number *</label><input id="newPhone" required maxlength="30" inputmode="tel" placeholder="e.g. 024 XXX XXXX"></div>
+      <div class="field"><label for="newStoreUrl">Storefront URL</label><input id="newStoreUrl" type="url" maxlength="500" placeholder="https://yourstore.com"></div>
+      <div class="field"><label for="newApiUrl">Store Apps Script API URL (optional)</label><input id="newApiUrl" type="url" maxlength="500" placeholder="https://script.google.com/macros/s/.../exec"></div>
+      <div class="field"><label for="newPlan">Subscription package</label><select id="newPlan" onchange="applyNewPlanDefaults()"><option value="Starter">Starter — GH₵39/month</option><option value="Business">Business — GH₵69/month</option><option value="Premium">Premium — GH₵99/month</option></select></div>
+      <div class="field"><label for="newMonthlyFee">Monthly package fee (GH₵)</label><input id="newMonthlyFee" type="number" value="39" readonly></div>
+      ${featureAccessControls('newFeature', planFeatureDefaults('Starter'))}
+      <div class="field"><label for="newStartDate">Start date</label><input id="newStartDate" type="date" value="${today}"></div>
+      <div class="field"><label for="newDueDate">Trial ends / first payment due (14 days)</label><input id="newDueDate" type="date" value="${dueDate}" readonly></div>
+      <div class="field"><label for="newClientNotes">Notes (optional)</label><textarea id="newClientNotes" rows="2" maxlength="1000" placeholder="Additional information"></textarea></div>
+      <p style="font-size:.78rem;color:var(--muted);">Every new client receives a 14-day free trial. Package features are selected automatically; you can adjust individual feature access below.</p>
+      <p style="font-size:.78rem;color:var(--muted);">BODEX will automatically generate a unique Client ID and API token after you save this client.</p>
+      <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end;">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-green" id="saveClientBtn">Save Client</button>
+      </div>
+    </form>`;
+  $('#modalBackdrop').classList.add('open');
+}
+
+function applyNewPlanDefaults() {
+  const plan = $('#newPlan').value;
+  $('#newMonthlyFee').value = PLAN_PRICES[plan];
+  const access = planFeatureDefaults(plan);
+  FEATURE_CATALOG.forEach(([key]) => { const el = document.getElementById('newFeature_' + key); if (el) el.checked = !!access[key]; });
+}
+
+async function submitAddClient(event) {
+  event.preventDefault();
+  const btn = $('#saveClientBtn');
+  if (!btn || btn.disabled) return;
+  const client = {
+    store_name: $('#newStoreName').value.trim(),
+    phone: $('#newPhone').value.trim(),
+    store_url: $('#newStoreUrl').value.trim(),
+    api_url: $('#newApiUrl').value.trim(),
+    plan: $('#newPlan').value,
+    monthly_fee: Number($('#newMonthlyFee').value) || 0,
+    start_date: $('#newStartDate').value,
+    next_due_date: $('#newDueDate').value,
+    notes: $('#newClientNotes').value.trim(),
+    feature_access: featureAccessFromForm('newFeature')
+  };
+  if (!client.store_name || !client.phone) {
+    showError('Store name and phone number are required.'); return;
+  }
+  if (client.monthly_fee < 0) { showError('Monthly fee cannot be negative.'); return; }
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    const result = await apiPost('addClient', client);
+    await loadAll();
+    showClientCredentials(result);
+  } catch (err) {
+    showError('Could not add client: ' + err.message);
+    btn.disabled = false; btn.textContent = 'Save Client';
+  }
+}
+
+function showClientCredentials(result) {
+  const clientId = String(result.client_id || '');
+  const apiToken = String(result.api_token || '');
+  $('#modalContent').innerHTML = `
+    <button class="close" onclick="closeModal()" aria-label="Close">✕</button>
+    <h3>✅ Client Created Successfully</h3>
+    <p style="font-size:.88rem;color:var(--muted);">Save these credentials now. The full API token is shown only in this confirmation and is not returned by the client list.</p>
+    <div class="field">
+      <label>Generated Client ID</label>
+      <div style="display:flex;gap:8px;">
+        <input id="createdClientId" readonly value="${escapeHtml(clientId)}" style="flex:1;min-width:0;">
+        <button type="button" class="btn btn-gold" onclick="copyCredential('createdClientId')">Copy</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Generated Store API Token</label>
+      <textarea id="createdApiToken" readonly rows="3" style="width:100%;overflow-wrap:anywhere;">${escapeHtml(apiToken)}</textarea>
+      <button type="button" class="btn btn-green" onclick="copyCredential('createdApiToken')">📋 Copy API Token</button>
+    </div>
+    <p style="font-size:.78rem;color:var(--muted);">Add this API token to the new store's Apps Script Project Settings → Script Properties as <b>SUBSCRIPTION_TOKEN</b>. Keep it private.</p>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+      <button type="button" class="btn btn-green" onclick="closeModal()">Done</button>
+    </div>`;
+  $('#modalBackdrop').classList.add('open');
+}
+
+async function copyCredential(elementId) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  const value = el.value || el.textContent || '';
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+    } else {
+      el.focus(); el.select();
+      const copied = document.execCommand('copy');
+      if (!copied) throw new Error('Copy not available');
+    }
+    showToast('Copied to clipboard.');
+  } catch (err) {
+    showError('Copy failed. Select the value and copy it manually.');
+  }
+}
+
+function openEditClientModal(clientId) {
+  const c = clientsCache.find(x => String(x.client_id) === String(clientId));
+  if (!c) return;
+  const dateValue = value => {
+    if (!value) return '';
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return String(value).slice(0, 10);
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  };
+  $('#modalContent').innerHTML = `
+    <button class="close" onclick="closeModal()" aria-label="Close">✕</button>
+    <h3>✏️ Edit Client — ${escapeHtml(c.store_name)}</h3>
+    <form id="editClientForm" onsubmit="submitEditClient(event, '${escapeHtml(c.client_id)}')">
+      <div class="field"><label>Client ID (cannot be changed)</label><input value="${escapeHtml(c.client_id)}" disabled></div>
+      <div class="field"><label for="editStoreName">Store name *</label><input id="editStoreName" required maxlength="120" value="${escapeHtml(c.store_name || '')}"></div>
+      <div class="field"><label for="editPhone">Phone number *</label><input id="editPhone" required maxlength="30" inputmode="tel" value="${escapeHtml(c.phone || '')}"></div>
+      <div class="field"><label for="editStoreUrl">Storefront URL</label><input id="editStoreUrl" type="url" maxlength="500" value="${escapeHtml(c.store_url || '')}"></div>
+      <div class="field"><label for="editApiUrl">Store Apps Script API URL</label><input id="editApiUrl" type="url" maxlength="500" value="${escapeHtml(c.api_url || '')}"></div>
+      <div class="field"><label for="editPlan">Subscription package</label><select id="editPlan" onchange="applyEditPlanDefaults()">${!PLAN_PRICES[c.plan] ? '<option value="Feature-based" selected>Legacy / custom package</option>' : ''}<option value="Starter" ${c.plan === 'Starter' ? 'selected' : ''}>Starter — GH₵39/month</option><option value="Business" ${c.plan === 'Business' ? 'selected' : ''}>Business — GH₵69/month</option><option value="Premium" ${c.plan === 'Premium' ? 'selected' : ''}>Premium — GH₵99/month</option></select></div>
+      <div class="field"><label for="editMonthlyFee">Monthly package fee (GH₵)</label><input id="editMonthlyFee" type="number" value="${Number(c.monthly_fee || 0)}" ${PLAN_PRICES[c.plan] ? 'readonly' : ''}></div>
+      ${featureAccessControls('editFeature', c.feature_access || {})}
+      <div class="field"><label for="editStartDate">Start date</label><input id="editStartDate" type="date" value="${dateValue(c.start_date)}"></div>
+      <div class="field"><label for="editDueDate">Next payment due</label><input id="editDueDate" type="date" value="${dateValue(c.next_due_date)}"></div>
+      <div class="field"><label for="editClientNotes">Notes</label><textarea id="editClientNotes" rows="2" maxlength="1000">${escapeHtml(c.notes || '')}</textarea></div>
+      <p style="font-size:.78rem;color:var(--muted);">Client ID, subscription status, payment history and API token are not changed here.</p>
+      <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end;">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-green" id="updateClientBtn">Save Changes</button>
+      </div>
+    </form>`;
+  $('#modalBackdrop').classList.add('open');
+}
+
+function applyEditPlanDefaults() {
+  const plan = $('#editPlan').value;
+  if (plan === 'Feature-based') { $('#editMonthlyFee').readOnly = false; return; }
+  $('#editMonthlyFee').readOnly = true; $('#editMonthlyFee').value = PLAN_PRICES[plan];
+  const access = planFeatureDefaults(plan);
+  FEATURE_CATALOG.forEach(([key]) => { const el = document.getElementById('editFeature_' + key); if (el && key !== 'remove_credit') el.checked = !!access[key]; });
+}
+
+async function submitEditClient(event, clientId) {
+  event.preventDefault();
+  const btn = $('#updateClientBtn');
+  if (!btn || btn.disabled) return;
+  const client = {
+    client_id: clientId,
+    store_name: $('#editStoreName').value.trim(),
+    phone: $('#editPhone').value.trim(),
+    store_url: $('#editStoreUrl').value.trim(),
+    api_url: $('#editApiUrl').value.trim(),
+    plan: $('#editPlan').value,
+    monthly_fee: Number($('#editMonthlyFee').value),
+    start_date: $('#editStartDate').value,
+    next_due_date: $('#editDueDate').value,
+    notes: $('#editClientNotes').value.trim(),
+    feature_access: featureAccessFromForm('editFeature')
+  };
+  if (!client.store_name || !client.phone) { showError('Store name and phone number are required.'); return; }
+  if (!Number.isFinite(client.monthly_fee) || client.monthly_fee < 0) { showError('Enter a valid non-negative monthly fee.'); return; }
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    await apiPost('updateClient', client);
+    closeModal();
+    showToast('Client details updated.');
+    await loadAll();
+  } catch (err) {
+    showError('Could not update client: ' + err.message);
+    btn.disabled = false; btn.textContent = 'Save Changes';
+  }
+}
+
+function openMarkPaidModal(clientId) {
+  const c = clientsCache.find(x => String(x.client_id) === String(clientId));
+  if (!c) return;
+  const today = new Date().toISOString().slice(0, 10);
+  $('#modalContent').innerHTML = `
+    <button class="close" onclick="closeModal()">✕</button>
+    <h3>💵 Mark Payment — ${escapeHtml(c.store_name)}</h3>
+    <div class="field"><label for="payPeriod">Payment period</label><select id="payPeriod" onchange="updatePaymentAmount()"><option value="monthly">Monthly — 1 month</option><option value="annual">Annual — pay 10 months, get 12 months</option></select></div>
+    <div class="field"><label>Amount (GH₵)</label><input type="number" id="payAmount" value="${Number(c.monthly_fee || 0).toFixed(2)}" step="0.01" min="0" ${PLAN_PRICES[c.plan] ? 'readonly' : ''}></div>
+    <div class="field"><label>Payment Date</label><input type="date" id="payDate" value="${today}"></div>
+    <div class="field"><label>Method</label>
+      <select id="payMethod">
+        <option value="MoMo">Mobile Money</option>
+        <option value="Bank">Bank Transfer</option>
+        <option value="Cash">Cash</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div class="field"><label>Note</label><input type="text" id="payNote" placeholder="e.g. paid for this month and add-ons"></div>
+    ${featureAccessControls('payFeature', c.feature_access || {})}
+    <p style="font-size:.75rem;color:var(--muted);">Saving this payment also saves the checked feature permissions. Untick any feature not covered by this payment.</p>
+    <div style="display:flex; gap:8px; margin-top:12px; justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-green" id="confirmPayBtn" data-client-id="${escapeHtml(c.client_id)}" onclick="confirmMarkPaid('${escapeHtml(c.client_id)}')">Save Payment</button>
+    </div>
+  `;
+  $('#modalBackdrop').classList.add('open');
+}
+
+function updatePaymentAmount() {
+  const c = clientsCache.find(x => String(x.client_id) === String($('#confirmPayBtn').getAttribute('data-client-id')));
+  const fee = c ? Number(c.monthly_fee || 0) : 0;
+  $('#payAmount').value = ($('#payPeriod').value === 'annual' ? fee * 10 : fee).toFixed(2);
+}
+
+async function confirmMarkPaid(clientId) {
+  const btn = $('#confirmPayBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  try {
+    const amount = parseFloat($('#payAmount').value) || 0;
+    const payment_date = $('#payDate').value;
+    const method = $('#payMethod').value;
+    const note = $('#payNote').value.trim();
+    await apiPost('markPaid', {
+      client_id: clientId,
+      amount: amount,
+      payment_date: payment_date,
+      method: method,
+      billing_period: $('#payPeriod').value,
+      note: note,
+      feature_access: featureAccessFromForm('payFeature')
+    });
+    showToast('Payment recorded ✅');
+    closeModal();
+    await loadAll();
+  } catch (err) {
+    showError('Failed: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = 'Save Payment';
+  }
+}
+
+async function toggleClientStatus(clientId, newStatus) {
+  if (!confirm('Are you sure you want to ' + newStatus + ' this client?')) return;
+  try {
+    await apiPost('toggleClientActive', { client_id: clientId, status: newStatus });
+    showToast('Client ' + newStatus);
+    await loadAll();
+  } catch (err) { showError('Failed: ' + err.message); }
+}
+
+function closeModal() {
+  $('#modalBackdrop').classList.remove('open');
+  $('#modalContent').innerHTML = '';
+}
+
+if (platformSessionToken) showAdmin();
+</script>
+</body>
+</html>
